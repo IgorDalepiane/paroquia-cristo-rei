@@ -1,21 +1,20 @@
 "use client";
 
 import type { CalendarSource } from "@/content/events";
-import { buildCalendarColorMap } from "@/lib/calendar/calendar-colors";
 
 type CalendarFilterProps = {
   sources: CalendarSource[];
+  colorMap: Map<string, string>;
   hiddenSlugs: Set<string>;
   onToggle: (slug: string) => void;
 };
 
 export function CalendarFilter({
   sources,
+  colorMap,
   hiddenSlugs,
   onToggle,
 }: CalendarFilterProps) {
-  const colorMap = buildCalendarColorMap(sources.map((s) => s.label));
-
   return (
     <div className="flex flex-wrap gap-2">
       {sources.map((source) => {
