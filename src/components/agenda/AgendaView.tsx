@@ -9,6 +9,7 @@ import {
   DISPLAY_MONTH_COUNT,
   endOfDisplayWindow,
   getDisplayEvents,
+  getVisibleCalendarSources,
   startOfDisplayWindow,
 } from "@/lib/calendar/events";
 import {
@@ -41,15 +42,15 @@ export function AgendaView({
   const now = useMemo(() => new Date(), []);
   const windowStart = useMemo(() => startOfDisplayWindow(now), [now]);
   const windowEnd = useMemo(() => endOfDisplayWindow(now), [now]);
-  const sources = calendarSources;
+  const sources = useMemo(() => getVisibleCalendarSources(calendarSources), []);
   const events = useMemo(() => getDisplayEvents(calendarEvents, now), [now]);
 
   const [weekStartKey, setWeekStartKey] = useState(initialWeekStartKey);
   const [todayHighlight, setTodayHighlight] = useState(0);
 
   const colorMap = useMemo(
-    () => buildCalendarColorMap(sources.map((s) => s.label)),
-    [sources],
+    () => buildCalendarColorMap(calendarSources.map((s) => s.label)),
+    [],
   );
 
   const filtered = useMemo(
@@ -178,6 +179,7 @@ export function AgendaView({
         {sources.length > 1 ? (
           <CalendarFilter
             sources={sources}
+            colorMap={colorMap}
             hiddenSlugs={hiddenSlugs}
             onToggle={toggleCalendar}
           />
