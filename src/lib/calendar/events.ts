@@ -1,4 +1,4 @@
-import type { CalendarEvent } from "@/content/events";
+import type { CalendarEvent, CalendarSource } from "@/content/events";
 import {
   PARISH_TIMEZONE,
   addParishMonths,
@@ -30,6 +30,16 @@ export function endOfSyncWindow(now: Date): Date {
 
 export const PARISH_SCHEDULE_CALENDAR_SLUG = "agenda-paroquial";
 
+export const HIDDEN_CALENDAR_SLUGS: ReadonlySet<string> = new Set([
+  "80-festa-de-cristo-rei",
+]);
+
+export function getVisibleCalendarSources(
+  sources: CalendarSource[],
+): CalendarSource[] {
+  return sources.filter((source) => !HIDDEN_CALENDAR_SLUGS.has(source.slug));
+}
+
 export function eventOverlapsWindow(
   event: CalendarEvent,
   windowStart: Date,
@@ -49,8 +59,10 @@ export function getDisplayEvents(
 ): CalendarEvent[] {
   const windowStart = startOfDisplayWindow(now);
   const windowEnd = endOfDisplayWindow(now);
-  return events.filter((event) =>
-    eventOverlapsWindow(event, windowStart, windowEnd),
+  return events.filter(
+    (event) =>
+      !HIDDEN_CALENDAR_SLUGS.has(event.calendarSlug) &&
+      eventOverlapsWindow(event, windowStart, windowEnd),
   );
 }
 
@@ -61,6 +73,7 @@ export function getUpcomingEvents(
   const windowEnd = endOfDisplayWindow(now);
 
   return events.filter((event) => {
+    if (HIDDEN_CALENDAR_SLUGS.has(event.calendarSlug)) return false;
     const start = new Date(event.start);
     const end = event.end ? new Date(event.end) : start;
     if (end.getTime() < now.getTime()) return false;
